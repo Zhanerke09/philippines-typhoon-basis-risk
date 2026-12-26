@@ -55,6 +55,12 @@ Full tables are in [`output/results.md`](output/results.md). The full text is in
 5. **Simulation.** 294 storms from 1980 to 2024 are moved and made weaker or stronger to build 100,000 simulated years.
 6. **Price.** Premium = average payout + cost of capital x (1-in-200-year payout - average payout).
 
+## Validation
+
+- **Wind against rain.** Wind finds the worst-hit towns better than rain in 11 of 12 storms (sign test, p = 0.006). This is about ranking the towns within a storm. The contracts are compared in the main result.
+- **Simulated against real wind.** A town has wind of 120 km/h or more 0.198 times a year in the real storms and 0.202 times in the simulation. At 160 km/h it is 0.061 and 0.067, and at 200 km/h 0.015 and 0.018. The simulation slightly overstates the strongest winds. It is built from the same storms, so this is not an independent test.
+- **Contract on unseen storms.** Every result for a storm comes from a contract that was designed without it.
+
 ## Run it
 
 Needs Python 3.12 or later. All input files are included.
@@ -100,6 +106,9 @@ The tables in `data/` are already cleaned and matched. In the original damage fi
 - For single storms, predicted damage is between 0.4 and 4 times the real damage.
 - The damage reports do not separate flood from wind, so the share caused by flood is not known.
 - Storm surge, terrain and building quality are left out.
+- ERA5 rain can be too low. For Tino, a station in Mambusao measured 214 mm from 2 to 7 November and ERA5 gives 136 mm for the same days. This is a total over several days, not the two-day value used in the contract.
+- The number of homes is estimated from population. An earthquake hit Cebu on 30 September 2025, so some damage reported after Tino may be older.
+- Storm strength before about 2000 is less certain. The price contains no expenses and no profit margin beyond the cost of capital.
 
 ## Licence
 

@@ -24,7 +24,7 @@
 
 \section{Introduction}
 
-The Philippines has used parametric insurance before. From 2017 to 2019 the World Bank arranged cover for national agencies and 25 provinces, and total cover reached USD~389 million in the second year~\cite{wbcase}. Three payouts of about USD~28 million in total were made~\cite{wbblog}. In November 2019 a catastrophe bond followed~\cite{wbbond}. In November 2026 two new parametric policies backed by Swiss Re were reported, for the Philippine Treasury and the World Food Programme: one part pays by the number of people affected in official data, and the other by a model based on wind speed or earthquake strength~\cite{seadrif}.
+The Philippines has used parametric insurance before. From 2017 to 2019 the World Bank arranged cover for national agencies and 25 provinces, and total cover reached USD~389 million in the second year~\cite{wbcase}. Three payouts of about USD~28 million in total were made~\cite{wbblog}. In November 2019 a catastrophe bond followed~\cite{wbbond}. In November 2026 two new parametric policies backed by Swiss Re were reported, for the Philippine Treasury and the World Food Programme: both pay by the number of people affected in official data, and both have a second part based on modelled wind. For the Treasury, the second part also covers earthquakes~\cite{seadrif}.
 
 The main weakness of such cover is basis risk: the payout and the real loss do not match. The World Bank reports one case where a province received more than its damage~\cite{wbblog}. The opposite case is worse for the buyer, because a town is hit and receives nothing. Clarke~\cite{clarke} shows that this risk alone can make it rational to buy little or no index insurance.
 
@@ -100,7 +100,7 @@ Figure~\ref{fig:wind} shows a clear link between wind from the storm track and d
 \caption{Wind from the storm track and damaged homes, ten storms, 2014--2020 (five towns more than 500~km from the storm are left out)}\label{fig:wind}
 \end{figure}
 
-To compare triggers, each one pays the same number of towns: the quarter of listed towns with the highest wind, or with the highest rain. Table~\ref{tab:found} shows how many of the worst-hit quarter are reached in each storm. A random choice would reach 25\%. Wind from the track is better than rain in 11 of 12 storms. The exception is Uwan.
+To compare triggers, each one pays the same number of towns: the quarter of listed towns with the highest wind, or with the highest rain. Table~\ref{tab:found} shows how many of the worst-hit quarter are reached in each storm. A random choice would reach 25\%. Wind from the track is better than rain in 11 of 12 storms. A result this one-sided would be unlikely if both were equally good (sign test, $p=0.006$). The exception is Uwan.
 
 \begin{table}[ht]
 \centering\small
@@ -136,7 +136,7 @@ Table~\ref{tab:contract} compares the contracts. On the older storms the wind co
 
 \begin{table}[ht]
 \centering\small
-\caption{Contracts designed on the ten older storms. The last three columns show damage without payout, \%}\label{tab:contract}
+\caption{Contracts and damage without payout (last three columns, \%). The terms shown are designed on all ten older storms and are used for Tino and Uwan. Each older storm is tested with a contract designed on the other nine}\label{tab:contract}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Contract & Starts at & Complete at & Highest payout & Older storms & Tino & Uwan \\
@@ -160,9 +160,9 @@ Figure~\ref{fig:storms} and Table~\ref{tab:found} measure different things. Tabl
 
 \subsection{Why it fails}
 
-\paragraph{Tino: flood.} The highest wind in any town with damage was 152~km/h, only a little above the 130~km/h at which payout starts. An early report of 26 deaths attributed most of them to flooding~\cite{pbs}, and the weather agency reported severe floods that damaged homes after rainfall seen about once in 20 years~\cite{pagasarain}. A wind trigger does not see this. The damage reports do not separate flood from wind, so the share caused by flood is not known. The recorded size of Tino was close to the formula, so size does not explain the result.
+\paragraph{Tino: flood.} The highest wind in any town with damage was 152~km/h, only a little above the 130~km/h at which payout starts. An early report of 26 deaths attributed most of them to flooding~\cite{pbs}, and floods destroyed homes in the central Philippines, where the weather agency measured rainfall in many places above the level expected once in 20 years~\cite{pagasarain}. A wind trigger does not see this. The damage reports do not separate flood from wind, so the share caused by flood is not known. The recorded size of Tino was close to the formula, so size does not explain the result.
 
-\paragraph{Uwan: size.} Near landfall the strongest wind was 56~km from the centre, while the formula gives 26~km. Figure~\ref{fig:map} shows the effect. The contract pays along the path of the storm in northern Luzon, but the heaviest damage was in Catanduanes and Camarines Sur, further south. With the recorded size, the share without payout falls from 83\% to 43\%. Part of this improvement comes from a higher total payout, 1.5 times the damage. The number of worst-hit towns reached rises from 28\% to 41\%, which is still below rain (54\%).
+\paragraph{Uwan: size.} Near landfall the strongest wind was 56~km from the centre, while the formula gives 26~km. Figure~\ref{fig:map} shows the effect. The contract pays along the path of the storm in northern Luzon, but the heaviest damage was in Catanduanes and Camarines Sur, further south. With the recorded size, the share without payout falls from 83\% to 43\%. Part of this improvement comes from a higher total payout, 1.5 times the damage. The share of worst-hit towns that receive a payout rises from 28\% to 41\%, which is still below rain (54\%).
 
 \begin{figure}[ht]
 \centering
@@ -178,7 +178,7 @@ With 12 storms, these averages are uncertain. When storms are resampled, the adv
 
 \subsection{Price}
 
-Table~\ref{tab:price} gives the price of the wind contract if all towns are insured. The simulation agrees with the real storms of 1980 to 2024, which would have cost 2.7\% a year on average. Because large payouts are rare, this average is itself uncertain, with a 95\% range from 1.5\% to 4.3\%. The two largest years are 1995 (24\%) and 2006 (21\%).
+Table~\ref{tab:price} gives the price of the wind contract if all towns are insured. The simulation agrees with the real storms of 1980 to 2024, for which the contract would have paid 2.7\% a year on average. Because large payouts are rare, this average is itself uncertain, with a 95\% range from 1.5\% to 4.3\%. The two largest years are 1995 (24\%) and 2006 (21\%).
 
 \begin{table}[ht]
 \centering\small
@@ -201,7 +201,23 @@ When the size changes for all storms, the contract is designed again so that it 
 
 The share without payout changes little. It is 49\% (smaller storms) and 45\% (larger storms) for the older storms, against 47\% in the main result. For the new storms it is 89\% in both cases, against 91\%. Changing the size of all storms by the same factor therefore does not solve the problem. What matters is how much storms differ in size.
 
-Risk differs strongly between provinces. The average yearly payout is about 10\% of the insured amount in Batanes, 9\% in Catanduanes and almost zero in the south of Mindanao.
+Table~\ref{tab:exceed} compares the wind in the simulation with the real storms. The simulated rates are 2\% higher at 120~km/h, 9\% higher at 160~km/h and 18\% higher at 200~km/h, so the simulation slightly overstates the strongest winds and the price is on the cautious side. The simulated storms are built from the same real storms, so this checks the method and is not an independent test.
+
+\begin{table}[ht]
+\centering\small
+\caption{Times a year that a town has strong wind, average of all towns}\label{tab:exceed}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Wind of at least & Real storms, 1980--2024 & Simulation \\
+\midrule
+120 km/h & 0.198 & 0.202 \\
+160 km/h & 0.061 & 0.067 \\
+200 km/h & 0.015 & 0.018 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Risk differs strongly between provinces. The average yearly payout is about 10\% of the insured amount in Batanes, 9\% in Catanduanes and almost zero in the south of Mindanao. Poorer towns have a lower average payout (rank correlation $-0.38$), but this is mostly geography: many poor towns are in the south, where few typhoons pass. North of 10$^\circ$N the correlation is only $-0.09$.
 
 \section{Flood control projects and damage}\label{sec:flags}
 
@@ -216,10 +232,11 @@ For each town I calculate the share of such contracts and test whether it is lin
 \toprule
  & Towns & Estimate & 95\% range \\
 \midrule
-All contracts near the budget, compared with none & & & \\
+\multicolumn{4}{@{}l}{\emph{All contracts near the budget, compared with none}} \\
 \quad provinces with complete town lists & 190 & $+11\%$ & $-37\%$ to $+94\%$ \\
 \quad all listed towns & 559 & $+5\%$ & $-26\%$ to $+49\%$ \\
-Town has a flood project, compared with no project & & & \\
+\addlinespace
+\multicolumn{4}{@{}l}{\emph{Town has a flood project, compared with no project}} \\
 \quad provinces with complete town lists & 190 & $-12\%$ & $-51\%$ to $+58\%$ \\
 \quad all listed towns & 559 & $-13\%$ & $-40\%$ to $+27\%$ \\
 \bottomrule
@@ -269,7 +286,7 @@ Two ideas follow from the failures, but they are not tested here. Recorded storm
 \bibitem{willoughby} Willoughby, H.~E., Darling, R.~W.~R. and Rahn, M.~E. (2006). Parametric representation of the primary hurricane vortex. Part II. \emph{Monthly Weather Review}, 134, 1102--1120.
 \bibitem{solvency} Forvis Mazars (2026). \emph{The Solvency II revision: global implications of a European recalibration}. \url{https://www.forvismazars.com/group/en/insights/latest-insights/solvency-ii-revision}
 \bibitem{dulac} Dulac, W., Cattiaux, J., Chauvin, F., Bourdin, S. and Fromang, S. (2023). Assessing the representation of tropical cyclones in ERA5 with the CNRM tracker. \emph{Climate Dynamics}. \url{https://doi.org/10.1007/s00382-023-06902-8}
-\bibitem{pagasarain} Manila Bulletin (2025). \emph{Typhoon Tino dumps rare 1-in-20-year rainfall across Visayas, PAGASA says}. 6 November 2025. \url{https://mb.com.ph/2025/11/06/typhoon-tino-dumps-rare-1-in-20-year-rainfall-across-visayas-pagasa-says}
-\bibitem{pbs} PBS NewsHour / Associated Press (2025). \emph{At least 26 dead after Typhoon Kalmaegi hits Philippines}. 4 November 2025. \url{https://www.pbs.org/newshour/world/at-least-26-dead-after-typhoon-kalmaegi-hits-philippines}
+\bibitem{pbs} Gomez, J. (2025). \emph{At least 26 dead after Typhoon Kalmaegi hits Philippines}. Associated Press, published by PBS NewsHour, 4 November 2025. \url{https://www.pbs.org/newshour/world/at-least-26-dead-after-typhoon-kalmaegi-hits-philippines}
+\bibitem{pagasarain} De Vera-Ruiz, E. (2025). \emph{Typhoon Tino dumps rare 1-in-20-year rainfall across Visayas, PAGASA says}. Manila Bulletin, 6 November 2025. \url{https://mb.com.ph/2025/11/06/typhoon-tino-dumps-rare-1-in-20-year-rainfall-across-visayas-pagasa-says}
 \end{thebibliography}
 \end{document}

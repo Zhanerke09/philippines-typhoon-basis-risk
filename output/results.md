@@ -119,7 +119,7 @@ Times a year a town has wind of 120 km/h or more: real 0.1978, simulated 0.2022
 Times a year a town has wind of 160 km/h or more: real 0.0611, simulated 0.0669
 Times a year a town has wind of 200 km/h or more: real 0.0148, simulated 0.0175
 Average payout by province, highest: {'Batanes': 10.2, 'Catanduanes': 9.4, 'Cagayan': 8.9, 'Albay': 8.0, 'Isabela': 7.8, 'Camarines Sur': 7.7} lowest: {'South Cotabato': 0.005, 'Sarangani': 0.002, 'Basilan': 0.0, 'Sulu': 0.0}
-Rank correlation of risk and poverty: -0.38
+Rank correlation of risk and poverty, by town: all -0.38, north of 10 degrees N -0.09
 
 ### Sensitivity
 Storm size 25% smaller: contract designed again, start 120, end 250 km/h, top 0.76; same terms as the main contract would cost 2.20% a year on average
