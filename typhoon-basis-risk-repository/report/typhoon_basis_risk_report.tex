@@ -1,0 +1,275 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,caption,array,tabularx}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{./}{../output/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{When the Trigger Misses:\\ Basis Risk in Parametric Typhoon Insurance in the Philippines}
+\author{Zhanerke Omiraliyeva}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Parametric insurance pays when a measured quantity, such as wind speed, passes a limit. It pays quickly, but it can miss real damage. This report measures how often that happens for homes in the Philippines. I use damage records by town for ten typhoons from 2014 to 2020, design a wind contract and a rain contract on them, and test both on two typhoons of November 2025 that were not used in the design. On the older storms the wind contract is clearly better: it leaves 47\% of the damage without payout, against 68\% for the rain contract. On the new storms the order is reversed: the wind contract leaves 91\% and the rain contract 47\%. Typhoon Tino brought severe floods, which wind does not measure. Typhoon Uwan was much wider than the standard formula assumes. With its recorded size, the share without payout falls from 83\% to 43\%. The wind contract costs about 4.0\% of the insured amount a year. The results show that a contract chosen only for its fit to past storms can fail on the next ones. Recorded storm size is a promising trigger variable, but a contract that uses it could not be designed and tested here.
+\end{abstract}
+
+\section{Introduction}
+
+The Philippines has used parametric insurance before. From 2017 to 2019 the World Bank arranged cover for national agencies and 25 provinces, and total cover reached USD~389 million in the second year~\cite{wbcase}. Three payouts of about USD~28 million in total were made~\cite{wbblog}. In November 2019 a catastrophe bond followed~\cite{wbbond}. In November 2026 two new parametric policies backed by Swiss Re were reported, for the Philippine Treasury and the World Food Programme: one part pays by the number of people affected in official data, and the other by a model based on wind speed or earthquake strength~\cite{seadrif}.
+
+The main weakness of such cover is basis risk: the payout and the real loss do not match. The World Bank reports one case where a province received more than its damage~\cite{wbblog}. The opposite case is worse for the buyer, because a town is hit and receives nothing. Clarke~\cite{clarke} shows that this risk alone can make it rational to buy little or no index insurance.
+
+This report asks two questions. Which trigger follows the damage to homes better, wind or rain? And does a contract designed on past storms still work on storms it has not seen? The contracts in this report are hypothetical, but the storms and the damage are real.
+
+A second, smaller question concerns flood control. In 2025 the Philippine government began to investigate irregular flood control projects~\cite{malaya}. Section~\ref{sec:flags} tests whether towns with suspicious projects had more damage.
+
+\section{Related work}
+
+Kooshki Forooshani et al.~\cite{nhess} predict the share of destroyed homes for 39 typhoons in the Philippines with machine learning. Wind from the storm track is their strongest predictor, followed by rain over six hours. An earlier version of this model is used by the Red Cross to release aid before landfall. Their aim is to forecast damage. The aim here is to see how well a simple contract with a wind or rain trigger would have paid, and what it would cost.
+
+\section{Data}
+
+\paragraph{Damage, older storms.} The Netherlands Red Cross collected official reports of damaged homes by town for typhoons from 2014 to 2020~\cite{hdx}. Ten storms with complete town tables and more than 60{,}000 damaged homes are used: Glenda, Ruby, Ompong, Rosita, Tisoy, Ursula, Ambo, Quinta, Rolly and Ulysses. This gives 2{,}028 town records and 3.3~million damaged homes. In the original file the heading of Cagayan province is missing for Ompong, so its towns appear under other provinces. I corrected this.
+
+\paragraph{Damage, new storms.} Tino (Kalmaegi) and Uwan (Fung-wong) come from the final situation reports of the national disaster agency~\cite{tino,uwan}. The town tables were read from the PDF files and add up to the published totals of every province. Of 621 towns in the tables, 569 could be matched to population data. They have 571{,}618 damaged homes, 99\% of the total.
+
+\paragraph{Wind and rain.} Storm tracks come from the IBTrACS archive~\cite{ibtracs}, with wind speeds estimated by the US Joint Typhoon Warning Center. Rain is the highest two-day total from the ERA5 reanalysis~\cite{era5}, downloaded from Open-Meteo~\cite{openmeteo}. ERA5 wind gusts are used only for comparison.
+
+\paragraph{Homes and poverty.} The number of homes is the population in the 2020 census divided by 4.1, the average household size. Poverty rates by town are official estimates for 2021.
+
+\section{Model}
+
+\subsection{Wind at each town}
+
+Wind is calculated from the position and strength of the storm every half hour with the profile of Holland~\cite{holland}. At distance $r$ from the centre,
+\[
+V(r)=\sqrt{V_{m}^{2}\left(\frac{R}{r}\right)^{B}\!\exp\!\left(1-\left(\frac{R}{r}\right)^{B}\right)+\left(\frac{rf}{2}\right)^{2}}-\frac{rf}{2},
+\]
+where $V_m$ is the highest wind of the storm, $f$ is the Coriolis parameter, and $B$ sets the shape and follows from the central pressure. $R$ is the distance between the centre and the strongest wind, and describes the size of the storm. Following Willoughby et al.~\cite{willoughby}, $R=46.4\,\exp(-0.0155\,V_m+0.0169\,\phi)$ in km, with $V_m$ in m/s and latitude $\phi$. The movement of the storm is added on its right-hand side. The highest value during the storm is kept for each town.
+
+\subsection{Damage}
+
+The share of damaged homes $d$ in a town depends on wind $V$ through a logistic curve, $\operatorname{logit}(d)=\alpha+\beta V$. It is estimated on the older storms.
+
+\subsection{Contract}
+
+Damage is measured as the share of homes damaged in a town. Destroyed and partly damaged homes count equally, and each damaged home is treated as a loss of its full insured value. The insured amount of a town is its number of homes times one fixed value per home. When the trigger is met, the contract pays the town a share of this amount,
+\[
+p(x)=m\cdot\min\left(1,\max\left(0,\frac{x-a}{e-a}\right)\right),
+\]
+where $x$ is wind or rain in the town, $a$ is the value at which payout starts, $e$ the value at which it is complete, and $m$ the highest payout. For each trigger, $a$ and $e$ are chosen to make the damage without payout as small as possible. The level $m$ is set so that total payout equals total damage in the storms used for the design. Contracts on wind and on rain therefore cost the same in the design period.
+
+The measure of basis risk is the share of damaged homes without payout,
+\[
+U=\frac{\sum_i h_i\max(0,\,d_i-p_i)}{\sum_i h_i d_i},
+\]
+with $h_i$ the number of homes in town $i$. Both $d_i$ and $p_i$ are shares of the same insured amount, so they can be compared. A value of 0\% means that all damage is paid. Money paid above the damage of one town does not reduce $U$, because it does not reach the towns that were missed.
+
+\subsection{Price}
+
+The 294 storms from 1980 to 2024 that brought at least 60~km/h to a town are used to build simulated years. Each storm is copied 40 times, moved by a random distance (standard deviation 0.6 degrees, about 65~km) and made weaker or stronger (standard deviation 8\%). Storms are then drawn at the historical rate of 6.5 a year for 100{,}000 years. The contract is applied to 1{,}535 towns with 97\% of the population. The premium is
+\[
+\text{premium}=\text{average payout}+4.75\%\times(\text{1-in-200-year payout}-\text{average payout}),
+\]
+where 4.75\% is the cost of capital in the revised Solvency~II rules~\cite{solvency}.
+
+\subsection{Test}
+
+For the older storms, each storm is tested with a contract designed on the other nine. Tino and Uwan are tested with the contract designed on all ten older storms.
+
+\section{Results}
+
+All results refer to towns that reported damage. Damage in towns missing from the official tables is not counted, so total damage is understated, and the share without payout could be higher or lower than shown here.
+
+\subsection{Wind follows the damage better than rain}
+
+Figure~\ref{fig:wind} shows a clear link between wind from the storm track and damage. The average share of damaged homes rises from under 1\% below 60~km/h to 59\% above 210~km/h.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.85\textwidth]{damage_by_wind.pdf}
+\caption{Wind from the storm track and damaged homes, ten storms, 2014--2020 (five towns more than 500~km from the storm are left out)}\label{fig:wind}
+\end{figure}
+
+To compare triggers, each one pays the same number of towns: the quarter of listed towns with the highest wind, or with the highest rain. Table~\ref{tab:found} shows how many of the worst-hit quarter are reached in each storm. A random choice would reach 25\%. Wind from the track is better than rain in 11 of 12 storms. The exception is Uwan.
+
+\begin{table}[ht]
+\centering\small
+\caption{Worst-hit towns that receive a payout, \%}\label{tab:found}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Rain & ERA5 gusts & Track wind \\
+\midrule
+Glenda 2014 & 21 & 31 & 57 \\
+Ruby 2014 & 58 & 72 & 70 \\
+Ompong 2018 & 25 & 74 & 68 \\
+Rosita 2018 & 17 & 44 & 52 \\
+Tisoy 2019 & 52 & 43 & 56 \\
+Ursula 2019 & 17 & 19 & 33 \\
+Ambo 2020 & 33 & 22 & 67 \\
+Quinta 2020 & 40 & 31 & 49 \\
+Rolly 2020 & 15 & 22 & 78 \\
+Ulysses 2020 & 33 & 33 & 48 \\
+\midrule
+Average of the ten older storms & 31 & 39 & 58 \\
+\midrule
+Tino 2025 & 49 & 24 & 57 \\
+Uwan 2025 & 54 & 54 & 28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ERA5 gusts are weaker than track wind because the grid is too coarse for small, intense storms, a known limit of this data~\cite{dulac}. For Ursula, which damaged 589{,}000 homes, ERA5 shows gusts of at most 95~km/h, while the track gives 193~km/h. For Uwan, a very large storm, ERA5 does well.
+
+\subsection{The wind contract fails on the new storms}
+
+Table~\ref{tab:contract} compares the contracts. On the older storms the wind contract leaves 47\% of the damage without payout and the rain contract 68\%. In this test the wind contract also pays out more money in total, 1.2 times the damage. With equal payouts the values are 53\% and 69\%, so the order does not change.
+
+\begin{table}[ht]
+\centering\small
+\caption{Contracts designed on the ten older storms. The last three columns show damage without payout, \%}\label{tab:contract}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Contract & Starts at & Complete at & Highest payout & Older storms & Tino & Uwan \\
+\midrule
+Rain, two days & 40 mm & 220 mm & 19\% & 68 & 58 & 33 \\
+ERA5 gusts & 100 km/h & 190 km/h & 71\% & 59 & 100 & 11 \\
+Track wind & 130 km/h & 290 km/h & 100\% & 47 & 98 & 83 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the new storms the result is the opposite. The wind contract leaves 91\% of the damage without payout, and the rain contract 47\%. The wind contract also pays the wrong towns. Its total payout equals 31\% of the damage, but only 9 points of this meet damage. The rest goes to towns that receive more than their damage. This happened in 92 of the 122 towns that were paid, and 86 of these 92 are less than 90~km from the path of Uwan. So 91\% of the damage stays without payout, although the total payout is 31\%. Figure~\ref{fig:storms} shows all storms. No contract is good everywhere: the wind contract works very well for Glenda and Rolly and badly for Quinta, Tino and Uwan.
+
+Figure~\ref{fig:storms} and Table~\ref{tab:found} measure different things. Table~\ref{tab:found} ranks the towns within one storm and asks if the worst-hit ones are at the top. Figure~\ref{fig:storms} uses fixed limits in km/h or mm and counts unpaid damage. A trigger can rank towns well and still pay too little if the wind is far below the value at which payout is complete (290~km/h). In Ruby, Quinta and Ulysses the highest wind in any town was 191, 143 and 167~km/h, so the wind contract paid little. This is why rain does better than wind for these storms in Figure~\ref{fig:storms}, although wind ranks their towns better in Table~\ref{tab:found}. Tino, with at most 152~km/h, is the same case.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.92\textwidth]{unpaid_by_storm.pdf}
+\caption{Damage left without payout. Older storms: contract designed on the other nine. New storms: contract designed on all ten}\label{fig:storms}
+\end{figure}
+
+\subsection{Why it fails}
+
+\paragraph{Tino: flood.} The highest wind in any town with damage was 152~km/h, only a little above the 130~km/h at which payout starts. An early report of 26 deaths attributed most of them to flooding~\cite{pbs}, and the weather agency reported severe floods that damaged homes after rainfall seen about once in 20 years~\cite{pagasarain}. A wind trigger does not see this. The damage reports do not separate flood from wind, so the share caused by flood is not known. The recorded size of Tino was close to the formula, so size does not explain the result.
+
+\paragraph{Uwan: size.} Near landfall the strongest wind was 56~km from the centre, while the formula gives 26~km. Figure~\ref{fig:map} shows the effect. The contract pays along the path of the storm in northern Luzon, but the heaviest damage was in Catanduanes and Camarines Sur, further south. With the recorded size, the share without payout falls from 83\% to 43\%. Part of this improvement comes from a higher total payout, 1.5 times the damage. The number of worst-hit towns reached rises from 28\% to 41\%, which is still below rain (54\%).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.92\textwidth]{uwan_map.pdf}
+\caption{Uwan, November 2025: damage and payout of the wind contract in 373 towns with reported damage. The southern towns are damaged but not paid}\label{fig:map}
+\end{figure}
+
+\subsection{Using both triggers}
+
+I also tested a contract that pays the larger of a wind payout and a smaller rain payout. When each of the 12 storms is left out in turn, it leaves 50\% of the damage without payout. The wind contract alone leaves 51\%, and rain alone 65\%. With equal total payouts, wind and the combined contract are the same (56\%). Adding two-day rain in this simple way does not solve the problem.
+
+With 12 storms, these averages are uncertain. When storms are resampled, the advantage of wind over rain ranges from $-11$ to $+32$ percentage points (95\% range).
+
+\subsection{Price}
+
+Table~\ref{tab:price} gives the price of the wind contract if all towns are insured. The simulation agrees with the real storms of 1980 to 2024, which would have cost 2.7\% a year on average. Because large payouts are rare, this average is itself uncertain, with a 95\% range from 1.5\% to 4.3\%. The two largest years are 1995 (24\%) and 2006 (21\%).
+
+\begin{table}[ht]
+\centering\small
+\caption{Price of the wind contract, \% of the insured amount}\label{tab:price}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Average payout & 1-in-100 year & 1-in-200 year & Premium \\
+\midrule
+Main result & 3.0 & 20.4 & 23.5 & 4.0 \\
+\midrule
+Storm size 25\% smaller & 2.8 & 17.4 & 19.5 & 3.6 \\
+Storm size 50\% larger & 3.0 & 20.4 & 23.5 & 4.0 \\
+Storms since 2000 only & 2.6 & 17.4 & 19.6 & 3.4 \\
+Past storms not changed & 2.7 & 21.3 & 23.5 & 3.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When the size changes for all storms, the contract is designed again so that it still pays as much as the damage of the older storms. This is why the row for larger storms is almost the same as the main result. Larger storms give more towns strong wind, but the new contract starts at 140 instead of 130~km/h and pays less at the top. The two effects cancel out almost exactly (average payout 3.00\% and 2.98\%). With the terms of the main contract, the average payout would rise to 4.1\%.
+
+The share without payout changes little. It is 49\% (smaller storms) and 45\% (larger storms) for the older storms, against 47\% in the main result. For the new storms it is 89\% in both cases, against 91\%. Changing the size of all storms by the same factor therefore does not solve the problem. What matters is how much storms differ in size.
+
+Risk differs strongly between provinces. The average yearly payout is about 10\% of the insured amount in Batanes, 9\% in Catanduanes and almost zero in the south of Mindanao.
+
+\section{Flood control projects and damage}\label{sec:flags}
+
+The government counted 9{,}855 flood control projects worth PHP~545.6~billion from July 2022 to May 2025. It noted that projects in different places had exactly the same cost~\cite{malaya}. A contract price almost equal to the approved budget is another common warning sign, because it suggests little competition. In the project list, 64\% of the contracts are within 0.1\% of the budget.
+
+For each town I calculate the share of such contracts and test whether it is linked to damage from Tino and Uwan. The regression controls for rain, wind, poverty, population, earlier damage and the province. Table~\ref{tab:flags} shows no clear link.
+
+\begin{table}[ht]
+\centering\small
+\caption{Difference in damaged homes per person}\label{tab:flags}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Towns & Estimate & 95\% range \\
+\midrule
+All contracts near the budget, compared with none & & & \\
+\quad provinces with complete town lists & 190 & $+11\%$ & $-37\%$ to $+94\%$ \\
+\quad all listed towns & 559 & $+5\%$ & $-26\%$ to $+49\%$ \\
+Town has a flood project, compared with no project & & & \\
+\quad provinces with complete town lists & 190 & $-12\%$ & $-51\%$ to $+58\%$ \\
+\quad all listed towns & 559 & $-13\%$ & $-40\%$ to $+27\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This does not show that corruption has no effect. The test could only detect large differences, of about 65\% or more. A price near the budget is only a warning sign and not proof of corruption. The damage data also covers wind and flood together, while flood projects can only reduce flood damage.
+
+\section{Limits}
+
+\begin{itemize}\setlength\itemsep{2pt}
+\item Only towns that reported damage are in the tables. For Tino, only 5 of the 53 towns in Cebu are listed, although Cebu was hit hardest.
+\item Tino and Uwan were unseen for the first design only. The explanation of the failure and the contract with both triggers were made after looking at them, so they need new storms as a test.
+\item For single storms the damage curve is rough. When a storm is left out, predicted damage is between 0.4 and 4 times the real damage.
+\item The formula for storm size is used for all older storms, because the track file for those years does not contain the recorded size. The recorded size was only applied to Tino and Uwan, after the contract had failed. It is a sensitivity test and not a tested design.
+\item ERA5 rain is too low in some places. For Tino, a station in Mambusao measured 214~mm from 2 to 7 November, while ERA5 gives 136~mm for the same days. This is a total over several days and not the two-day value used in the contract, so the comparison is only indicative.
+\item Storm surge, terrain and building quality are left out.
+\item The number of homes is estimated from population. In 29 records more homes are reported damaged than the estimate, and the share is set to 100\%.
+\item An earthquake hit Cebu on 30 September 2025. Some of the damage reported after Tino may be older.
+\item Storm strength before about 2000 is less certain, and the future climate may differ from 1980 to 2024.
+\item The price contains no expenses and no profit margin beyond the cost of capital.
+\end{itemize}
+
+\section{Conclusion}
+
+Wind from the storm track is a better trigger than rain for most typhoons, and a contract based on it looks good on past storms. It still failed on both typhoons of November 2025. One brought severe floods and the other was unusually wide.
+
+The main lesson is about testing. A contract should be tested on storms that were not used to design it, and the result should be shown for each storm, because the average hides failures.
+
+Two ideas follow from the failures, but they are not tested here. Recorded storm size is a promising trigger variable. A contract using it could not be designed and tested with this data, and it needs older storms with recorded size and new storms as a test. Flood damage may need its own measure, such as river level or rain over a few hours, because two-day rain added little to the wind contract.
+
+\begin{thebibliography}{99}\small\raggedright\setlength\itemsep{1pt}
+\bibitem{wbcase} World Bank (2018). \emph{Insuring the Philippines against natural disasters}. Case study. \url{https://documents1.worldbank.org/curated/en/799241548872273775/insuring-the-philippines-against-natural-disasters-case-study.pdf}
+\bibitem{wbblog} Signer, B.~L. and Poulter, R. (2021). \emph{Disaster risk insurance: 5 insights from the Philippines}. World Bank Blogs. \url{https://blogs.worldbank.org/en/climatechange/disaster-risk-insurance-5-insights-philippines}
+\bibitem{wbbond} World Bank (2020). \emph{The Philippines: Transferring the cost of severe natural disasters to capital markets}. 13 April 2020. \url{https://www.worldbank.org/en/news/feature/2020/04/09/the-philippines-transferring-the-cost-of-severe-natural-disasters-to-capital-markets}
+\bibitem{seadrif} Rodriguez, M. (2026). \emph{Philippines expands parametric cover for cumulative disaster impacts}. Insurance Business Asia, 30 November 2026. \url{https://www.insurancebusinessmag.com/asia/news/catastrophe/philippines-expands-parametric-cover-for-cumulative-disaster-impacts-599293.aspx}
+\bibitem{clarke} Clarke, D.~J. (2016). A theory of rational demand for index insurance. \emph{American Economic Journal: Microeconomics}, 8(1), 283--306.
+\bibitem{malaya} Malaya Business Insight (2025). \emph{Marcos: Findings `disturbing'}. \url{https://malaya.com.ph/business/business-news/from-the-ongoing-probe-into-flood-control-projects-marcos-findings-disturbing}
+\bibitem{nhess} Kooshki Forooshani, M., et al. (2024). Towards a global impact-based forecasting model for tropical cyclones. \emph{Natural Hazards and Earth System Sciences}, 24, 309--329. \url{https://doi.org/10.5194/nhess-24-309-2024}
+\bibitem{hdx} Netherlands Red Cross -- 510 (2022). \emph{Philippines typhoon impact data 2014--2020}. Humanitarian Data Exchange. \url{https://data.humdata.org/dataset/philippines-typhoon-impact-data-2014-2020}
+\bibitem{tino} NDRRMC (2025). \emph{Situational Report No.~28 for the Effects of Tropical Cyclone TINO (2025)}. National Disaster Risk Reduction and Management Council.
+\bibitem{uwan} NDRRMC (2025). \emph{Situational Report No.~21 for the Effects of TC UWAN (2025)}. National Disaster Risk Reduction and Management Council.
+\bibitem{ibtracs} Knapp, K.~R., et al. (2010). The International Best Track Archive for Climate Stewardship (IBTrACS). \emph{Bulletin of the American Meteorological Society}, 91, 363--376. Tracks for 1980--2024 through the Python package \texttt{huracanpy}, 2025 storms from version 4r01.
+\bibitem{era5} Hersbach, H., et al. (2020). The ERA5 global reanalysis. \emph{Quarterly Journal of the Royal Meteorological Society}, 146, 1999--2049.
+\bibitem{openmeteo} Open-Meteo. \emph{Historical Weather API}. \url{https://open-meteo.com/en/docs/historical-weather-api}
+\bibitem{holland} Holland, G.~J. (1980). An analytic model of the wind and pressure profiles in hurricanes. \emph{Monthly Weather Review}, 108, 1212--1218.
+\bibitem{willoughby} Willoughby, H.~E., Darling, R.~W.~R. and Rahn, M.~E. (2006). Parametric representation of the primary hurricane vortex. Part II. \emph{Monthly Weather Review}, 134, 1102--1120.
+\bibitem{solvency} Forvis Mazars (2026). \emph{The Solvency II revision: global implications of a European recalibration}. \url{https://www.forvismazars.com/group/en/insights/latest-insights/solvency-ii-revision}
+\bibitem{dulac} Dulac, W., Cattiaux, J., Chauvin, F., Bourdin, S. and Fromang, S. (2023). Assessing the representation of tropical cyclones in ERA5 with the CNRM tracker. \emph{Climate Dynamics}. \url{https://doi.org/10.1007/s00382-023-06902-8}
+\bibitem{pagasarain} Manila Bulletin (2025). \emph{Typhoon Tino dumps rare 1-in-20-year rainfall across Visayas, PAGASA says}. 6 November 2025. \url{https://mb.com.ph/2025/11/06/typhoon-tino-dumps-rare-1-in-20-year-rainfall-across-visayas-pagasa-says}
+\bibitem{pbs} PBS NewsHour / Associated Press (2025). \emph{At least 26 dead after Typhoon Kalmaegi hits Philippines}. 4 November 2025. \url{https://www.pbs.org/newshour/world/at-least-26-dead-after-typhoon-kalmaegi-hits-philippines}
+\end{thebibliography}
+\end{document}
